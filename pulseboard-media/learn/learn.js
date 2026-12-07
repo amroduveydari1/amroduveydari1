@@ -64,7 +64,7 @@ function page(o) {
   const alts = o.alts || {};
   let head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(o.title) + '</title><meta name="description" content="' + esc(o.desc) + '">' + (o.noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="index,follow,max-image-preview:large">') + '<link rel="canonical" href="' + esc(canon) + '">';
   if (alts.en && alts.tr) head += '<link rel="alternate" hreflang="en" href="' + SITE + alts.en + '"><link rel="alternate" hreflang="tr" href="' + SITE + alts.tr + '"><link rel="alternate" hreflang="x-default" href="' + SITE + alts.en + '">';
-  head += '<meta property="og:type" content="' + (o.type || "website") + '"><meta property="og:title" content="' + esc(o.title) + '"><meta property="og:description" content="' + esc(o.desc) + '"><meta property="og:url" content="' + esc(canon) + '"><meta property="og:site_name" content="Pulseboard"><meta property="og:locale" content="' + (lang === "tr" ? "tr_TR" : "en_US") + '"><meta property="og:image" content="' + SITE + '/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/icon-192.png"><link rel="alternate" type="application/rss+xml" title="Pulseboard ' + t.blog + '" href="' + pre(lang) + '/blog/feed.xml">';
+  head += '<meta property="og:type" content="' + (o.type || "website") + '"><meta property="og:title" content="' + esc(o.title) + '"><meta property="og:description" content="' + esc(o.desc) + '"><meta property="og:url" content="' + esc(canon) + '"><meta property="og:site_name" content="Pulseboard"><meta property="og:locale" content="' + (lang === "tr" ? "tr_TR" : "en_US") + '"><meta property="og:image" content="' + SITE + (o.image || "/og-image.png") + '"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/icon-192.png"><link rel="alternate" type="application/rss+xml" title="Pulseboard ' + t.blog + '" href="' + pre(lang) + '/blog/feed.xml">';
   if (o.ld) head += o.ld.map(jsonld).join("");
   const alt = lang === "tr" ? (alts.en || "/blog") : (alts.tr || "/tr/blog");
   const nav = '<a href="' + pre(lang) + '/blog"' + (o.sec === "blog" ? " aria-current=page" : "") + ">" + t.blog + '</a><a href="' + pre(lang) + '/academy"' + (o.sec === "academy" ? " aria-current=page" : "") + ">" + t.academy + '</a><a href="/whitepaper">' + t.paper + '</a><a class="lang" href="' + alt + '" hreflang="' + (lang === "tr" ? "en" : "tr") + '">' + (lang === "tr" ? "EN" : "TR") + '</a><a class="btn" href="/">' + t.open + "</a>";
@@ -72,6 +72,8 @@ function page(o) {
   return "<!doctype html><html lang=\"" + lang + "\"><head>" + head + "<style>" + CSS + "</style></head><body><header class=\"top\"><div class=\"wrap bar\"><a class=\"brand\" href=\"/\"><img src=\"/icon-192.png\" alt=\"\" width=\"30\" height=\"30\">Pulseboard</a><nav class=\"nav\" aria-label=\"Main\">" + nav + "</nav></div></header><main><div class=\"wrap\">" + o.body + "</div></main><footer><div class=\"wrap\">" + foot + "</div></footer></body></html>";
 }
 
+const imgFor = (slug, lang) => (fs.existsSync(path.join(DIR, "img", slug + "-" + lang + ".jpg")) ? "/learn-img/" + slug + "-" + lang + ".jpg" : null);
+const heroImg = (src, alt) => (src ? '<img src="' + src + '" alt="' + esc(alt) + '" width="1200" height="630" loading="eager" style="width:100%;max-width:720px;height:auto;border-radius:16px;margin:0 0 26px;border:1px solid var(--line)">' : "");
 const ctaBox = (lang) => { const t = UI[lang]; return '<aside class="cta"><h2>' + t.cta + "</h2><p>" + t.ctaP + '</p><a href="/">' + t.ctaB + "</a></aside>"; };
 const crumbLd = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it[0], item: SITE + it[1] })) });
 const orgLd = () => ({ "@type": "Organization", name: "Pulseboard", url: SITE, logo: { "@type": "ImageObject", url: SITE + "/icon-512.png" } });
@@ -111,11 +113,11 @@ function renderPost(req, res, lang, slug) {
   const lesson = p.lesson && lessons.find((l) => l.slug === p.lesson && L(l, lang));
   const more = all.filter((x) => x.slug !== slug && ((x.tags || [])[0] === (p.tags || [])[0])).concat(all.filter((x) => x.slug !== slug)).filter((x, k, a) => a.indexOf(x) === k).slice(0, 3);
   const tags = (p.tags || []).map((g) => '<span class="tag">' + esc(g) + "</span>").join("");
-  const body = '<div class="crumb"><a href="/">' + t.home + '</a> / <a href="' + pre(lang) + '/blog">' + t.blog + "</a></div><article>" + tags + "<h1>" + esc(c.title) + '</h1><p class="meta">' + t.updated + " " + fmtDate(p.date, lang) + " · " + mins(c.body) + " " + t.min + "</p>" + md(c.body) + "</article>" + ctaBox(lang)
+  const body = '<div class="crumb"><a href="/">' + t.home + '</a> / <a href="' + pre(lang) + '/blog">' + t.blog + "</a></div><article>" + tags + "<h1>" + esc(c.title) + '</h1><p class="meta">' + t.updated + " " + fmtDate(p.date, lang) + " · " + mins(c.body) + " " + t.min + "</p>" + heroImg(imgFor(p.slug, lang), c.title) + md(c.body) + "</article>" + ctaBox(lang)
     + (lesson ? '<p style="max-width:720px">' + t.related + ': <a href="' + pre(lang) + "/academy/" + lesson.slug + '">' + esc(L(lesson, lang).title) + "</a></p>" : "")
     + (more.length ? "<h2>" + t.related + '</h2><div class="grid">' + more.map((x) => postCard(x, lang)).join("") + "</div>" : "");
-  const ld = [crumbLd([[t.home, "/"], [t.blog, pre(lang) + "/blog"], [c.title, path_]]), { "@context": "https://schema.org", "@type": "BlogPosting", headline: c.title, description: c.desc, inLanguage: lang, datePublished: p.date, dateModified: p.updated || p.date, mainEntityOfPage: SITE + path_, image: SITE + "/og-image.png", author: { "@type": "Organization", name: "Pulseboard", url: SITE }, publisher: orgLd(), keywords: (p.tags || []).join(", ") }];
-  send(req, res, 200, page({ lang, title: c.title + " | Pulseboard", desc: c.desc, path: path_, alts, sec: "blog", type: "article", body, ld }));
+  const ld = [crumbLd([[t.home, "/"], [t.blog, pre(lang) + "/blog"], [c.title, path_]]), { "@context": "https://schema.org", "@type": "BlogPosting", headline: c.title, description: c.desc, inLanguage: lang, datePublished: p.date, dateModified: p.updated || p.date, mainEntityOfPage: SITE + path_, image: SITE + (imgFor(p.slug, lang) || "/og-image.png"), author: { "@type": "Organization", name: "Pulseboard", url: SITE }, publisher: orgLd(), keywords: (p.tags || []).join(", ") }];
+  send(req, res, 200, page({ lang, title: c.title + " | Pulseboard", desc: c.desc, path: path_, alts, sec: "blog", type: "article", image: imgFor(p.slug, lang), body, ld }));
 }
 
 function renderAcademyIndex(req, res, lang) {
@@ -131,10 +133,10 @@ function renderLesson(req, res, lang, slug) {
   const l = ls[i], c = L(l, lang), path_ = pre(lang) + "/academy/" + slug;
   const alts = l.en && l.tr ? { en: "/academy/" + slug, tr: "/tr/academy/" + slug } : {};
   const prev = ls[i - 1], next = ls[i + 1];
-  const body = '<div class="crumb"><a href="/">' + t.home + '</a> / <a href="' + pre(lang) + '/academy">' + t.academy + "</a></div><article><span class=\"tag\">" + t.lesson + " " + (i + 1) + "</span><h1>" + esc(c.title) + '</h1><p class="meta">' + (l.minutes || mins(c.body)) + " " + t.min + "</p>" + md(c.body) + "</article>" + ctaBox(lang)
+  const body = '<div class="crumb"><a href="/">' + t.home + '</a> / <a href="' + pre(lang) + '/academy">' + t.academy + "</a></div><article><span class=\"tag\">" + t.lesson + " " + (i + 1) + "</span><h1>" + esc(c.title) + '</h1><p class="meta">' + (l.minutes || mins(c.body)) + " " + t.min + "</p>" + heroImg(imgFor(l.slug, lang), c.title) + md(c.body) + "</article>" + ctaBox(lang)
     + '<div class="pn"><span>' + (prev ? '<a href="' + pre(lang) + "/academy/" + prev.slug + '">← ' + esc(L(prev, lang).title) + "</a>" : "") + "</span><span>" + (next ? '<a href="' + pre(lang) + "/academy/" + next.slug + '">' + esc(L(next, lang).title) + " →</a>" : "") + "</span></div>";
   const ld = [crumbLd([[t.home, "/"], [t.academy, pre(lang) + "/academy"], [c.title, path_]]), { "@context": "https://schema.org", "@type": "LearningResource", name: c.title, description: c.desc, inLanguage: lang, educationalLevel: "Beginner", teaches: c.title, url: SITE + path_, isPartOf: { "@type": "Course", name: t.acH, provider: orgLd() }, datePublished: l.date || "2026-12-07", publisher: orgLd() }];
-  send(req, res, 200, page({ lang, title: c.title + " | " + t.acH, desc: c.desc, path: path_, alts, sec: "academy", type: "article", body, ld }));
+  send(req, res, 200, page({ lang, title: c.title + " | " + t.acH, desc: c.desc, path: path_, alts, sec: "academy", type: "article", image: imgFor(l.slug, lang), body, ld }));
 }
 
 function renderFeed(req, res, lang) {
@@ -151,11 +153,19 @@ function parse(url) {
 }
 function match(url) {
   if (url === "/" + KEY + ".txt") return true;
+  if (/^\/learn-img\/[a-z0-9-]+\.jpg$/.test(url)) return true;
   const { u } = parse(url);
   return u === "/learn" || u === "/blog" || u === "/academy" || u === "/blog/feed.xml" || /^\/(blog|academy)\/[a-z0-9-]+$/.test(u);
 }
 function handle(req, res, url) {
   try {
+    if (/^\/learn-img\/[a-z0-9-]+\.jpg$/.test(url)) {
+      const f = path.join(DIR, "img", url.slice(11));
+      if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+      const b = fs.readFileSync(f);
+      res.writeHead(200, { "content-type": "image/jpeg", "cache-control": "public, max-age=604800", "content-length": b.length });
+      return res.end(req.method === "HEAD" ? undefined : b);
+    }
     if (url === "/" + KEY + ".txt") return send(req, res, 200, KEY, "text/plain; charset=utf-8", "public, max-age=86400");
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { allow: "GET, HEAD" }); return res.end(); }
     const { lang, u } = parse(url);
