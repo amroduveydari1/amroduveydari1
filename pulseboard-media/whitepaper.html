@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-l="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulseboard Whitepaper</title>
+<meta name="description" content="How Pulseboard turns a small shop's own data and public market evidence into three checkable tasks a day: method, system design, limits and roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,700;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: a ruled technical report. One serif family for text and headings, mono for labels and figures.
+   Hanging section numbers in the left margin, hairline rules instead of boxes, one indigo accent used for numbers and links only.
+   Layout: 720px column, margin numbers on wide screens. */
+:root{--bg:#fdfdfc;--ink:#18181d;--mut:#5d5e6b;--rule:#d9d9e0;--acc:#3b34d4;--soft:#f0effc;
+--ft:'Newsreader',Charter,'Iowan Old Style','Palatino Linotype',Georgia,serif;--fm:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101117;--ink:#ececf2;--mut:#a3a4b5;--rule:#2b2c3a;--acc:#a39eff;--soft:#1b1a33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101117;--ink:#ececf2;--mut:#a3a4b5;--rule:#2b2c3a;--acc:#a39eff;--soft:#1b1a33;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.62 var(--ft);font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--ft);font-weight:700;text-wrap:balance;margin:0;letter-spacing:-.015em}
+p{margin:0 0 1em}
+a{color:var(--acc);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.l{font:500 12px/1.4 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.bar{display:none}body{font-size:11pt}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{border-bottom:1px solid var(--rule)}
+.bar div{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.bar b{font:700 20px var(--ft);letter-spacing:-.01em}
+.bar nav{display:flex;gap:14px;align-items:baseline}
+.bar button{all:unset;cursor:pointer;font:500 12.5px var(--fm);color:var(--mut);padding:2px 0;border-bottom:2px solid transparent}
+.bar button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.bar a{font:500 12.5px var(--fm);color:var(--mut);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.cover{max-width:960px;margin:0 auto;padding:64px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:40px;align-items:end}
+.cover h1{font-size:clamp(38px,6.2vw,72px);line-height:1.02;font-weight:700;letter-spacing:-.025em}
+.cover .sub{font-size:21px;line-height:1.45;color:var(--mut);margin:22px 0 0;max-width:34em}
+.cover dl{margin:0;border-top:2px solid var(--ink)}
+.cover dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.cover dt{font:500 11.5px var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.cover dd{margin:0;font:500 13px var(--fm)}
+@media(max-width:760px){.cover{grid-template-columns:1fr;padding-top:40px}}
+</style>
+<header class="bar"><div>
+  <b>Pulseboard</b>
+  <nav><a href="https://pulseboardly.com" data-tr="Uygulamayı aç">Open the app</a>
+  <span><button id="b-en" aria-pressed="true">EN</button> <button id="b-tr" aria-pressed="false">TR</button></span></nav>
+</div></header>
+<section class="cover">
+  <div>
+    <p class="l" style="margin-bottom:18px" data-tr="Teknik belge">Whitepaper</p>
+    <h1 data-tr="Küçük mağazalar için günlük karar sistemi.">A daily decision system for small online shops.</h1>
+    <p class="sub" data-tr="Pulseboard, bir mağazanın kendi verisini ve herkese açık pazar kanıtlarını, her biri kaynağına bağlı, günde üç göreve dönüştürür.">Pulseboard turns a shop's own data and public market evidence into three tasks a day, each linked to its source.</p>
+  </div>
+  <dl>
+    <div><dt data-tr="Sürüm">Version</dt><dd>1.0</dd></div>
+    <div><dt data-tr="Tarih">Date</dt><dd>2026-12-07</dd></div>
+    <div><dt data-tr="Diller">Languages</dt><dd>EN · TR</dd></div>
+    <div><dt data-tr="Adres">Web</dt><dd>pulseboardly.com</dd></div>
+  </dl>
+</section>
+
+<style>
+main{max-width:960px;margin:0 auto;padding:0 20px 90px}
+section.s{display:grid;grid-template-columns:90px minmax(0,720px);gap:0 24px;padding:40px 0 10px;border-top:1px solid var(--rule)}
+section.s>.n{font:500 14px var(--fm);color:var(--acc);padding-top:12px}
+section.s h2{font-size:clamp(26px,3.6vw,36px);line-height:1.12;margin-bottom:16px}
+section.s h3{font-size:20px;margin:28px 0 8px}
+.lead{font-size:22px;line-height:1.45}
+.fig{margin:22px 0 8px}
+.cap{font:400 12.5px/1.5 var(--fm);color:var(--mut);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:16.5px;line-height:1.45}
+.tw{overflow-x:auto;margin:14px 0 6px}
+.tw table{min-width:520px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+th{font:500 11.5px var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.k{font:500 13px var(--fm);color:var(--acc);white-space:nowrap}
+ol.t,ul.t{margin:0 0 1em;padding:0;list-style:none}
+ol.t li{display:grid;grid-template-columns:32px 1fr;gap:0 8px;padding:9px 0;border-bottom:1px solid var(--rule)}
+ol.t li:first-child{border-top:1px solid var(--rule)}
+ol.t b{font:500 13px var(--fm);color:var(--acc);padding-top:4px}
+ul.t li{padding:7px 0 7px 18px;position:relative;border-bottom:1px solid var(--rule)}
+ul.t li::before{content:"";position:absolute;left:0;top:19px;width:8px;height:2px;background:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);margin:14px 0}
+.cols>div{padding:14px 18px 6px 0}
+.cols>div+div{padding-left:18px;border-left:1px solid var(--rule)}
+.cols ul{margin:8px 0 0;padding-left:18px;font-size:16.5px}
+.cols li{margin-bottom:8px}
+.quote{border-left:3px solid var(--acc);padding:2px 0 2px 18px;margin:20px 0;font-size:22px;line-height:1.4;font-style:italic}
+@media(max-width:860px){section.s{display:block}section.s>.n{padding:0 0 6px}.cols{grid-template-columns:1fr}.cols>div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}}
+</style>
+<main>
+
+<section class="s" id="summary"><div class="n">01</div><div>
+<h2 data-tr="Özet">Summary</h2>
+<p class="lead" data-tr="Küçük mağazaların fikri eksik değil; kararı eksik. Her sabah ne paylaşacaklarını ve neyi öne çıkaracaklarını seçmek için saatler harcıyorlar ve seçimlerini neye dayandıracaklarını bilmiyorlar.">Small shops do not lack ideas. They lack a decision. Every morning they spend time choosing what to post and what to push, with nothing to base the choice on.</p>
+<p data-tr="Pulseboard mağazanın web sitesini, ürünlerini ve Instagram hesabını okur, nişindeki en iyi hesapların herkese açık paylaşımlarıyla karşılaştırır ve bugün için üç görev verir. Her görev, dayandığı kaynağa bağlanır.">Pulseboard reads a shop's website, products and Instagram, compares them with public posts from the best accounts in its niche, and returns three tasks for today. Each task links to the source it rests on.</p>
+<div class="quote" data-tr="Bir karar aracıdır, içerik üreteci değil.">It is a decision tool, not a content generator.</div>
+</div></section>
+
+<section class="s" id="problem"><div class="n">02</div><div>
+<h2 data-tr="Sorun">The problem</h2>
+<p data-tr="Küçük bir mağaza sahibi tedariği, siparişi ve müşteri desteğini yürütür. İçerik planlaması en sona kalır ve şu üç nedenle başarısız olur.">A small shop owner runs sourcing, orders and support. Content planning comes last, and it fails for three reasons.</p>
+<ol class="t">
+<li><b>1</b><span><strong data-tr="Zaman.">Time.</strong> <span data-tr="Plan yapmak, çekmek kadar uzun sürer.">Planning takes as long as shooting.</span></span></li>
+<li><b>2</b><span><strong data-tr="Özgüllük.">Specificity.</strong> <span data-tr="Herkes için yazılmış tavsiye kimsenin ürününe uymaz.">Advice written for everyone fits nobody's products.</span></span></li>
+<li><b>3</b><span><strong data-tr="Kanıt.">Evidence.</strong> <span data-tr="Bir fikrin işe yarayıp yaramadığını anlamanın yolu yoktur.">There is no way to tell whether an idea works before acting on it.</span></span></li>
+</ol>
+</div></section>
+
+<section class="s" id="method"><div class="n">03</div><div>
+<h2 data-tr="Yöntem">The method</h2>
+<p data-tr="Dört adım var. Her adımın bir girdisi, bir çıktısı ve kontrol edilebilir bir dayanağı vardır.">Four steps. Each has an input, an output and a basis you can check.</p>
+<div class="tw"><table>
+<thead><tr><th data-tr="Adım">Step</th><th data-tr="Girdi">Input</th><th data-tr="Çıktı">Output</th><th data-tr="Dayanak">Basis</th></tr></thead>
+<tbody>
+<tr><td class="k" data-tr="1 Oku">1 Read</td><td data-tr="Web sitesi, ürünler, Instagram">Website, products, Instagram</td><td data-tr="Marka profili">Brand profile</td><td data-tr="Senin sayfaların">Your own pages</td></tr>
+<tr><td class="k" data-tr="2 Karşılaştır">2 Compare</td><td data-tr="Nişteki herkese açık paylaşımlar">Public posts in the niche</td><td data-tr="Şu an hangi format ve konular izleniyor">Which formats and topics earn views now</td><td data-tr="Bağlantılı paylaşımlar">Linked posts</td></tr>
+<tr><td class="k" data-tr="3 Seç">3 Choose</td><td data-tr="Profil ve karşılaştırma">Profile and comparison</td><td data-tr="Ürünlere bağlı üç görev">Three tasks tied to products</td><td data-tr="Her görevde kaynak bağlantısı">A source link on every task</td></tr>
+<tr><td class="k" data-tr="4 Tekrarla">4 Repeat</td><td data-tr="Tamamlanan görevler">Completed tasks</td><td data-tr="Her sabah yeni plan, seri">A fresh plan each morning, a streak</td><td data-tr="Kullanım kaydın">Your usage</td></tr>
+</tbody></table></div>
+<h3 data-tr="Üç tasarım ilkesi">Three design rules</h3>
+<ul class="t">
+<li><strong data-tr="Kısıt.">Constraint.</strong> <span data-tr="Üç görev, elli fikir değil. Seçim zaten zor kısımdır.">Three tasks, not fifty ideas. The choosing is the hard part, so we do it.</span></li>
+<li><strong data-tr="Kanıt.">Evidence.</strong> <span data-tr="Bağlantısı olmayan hiçbir kart gösterilmez.">No card is shown without a link to check.</span></li>
+<li><strong data-tr="Özgüllük.">Specificity.</strong> <span data-tr="Her fikir, mağazanın sattığı gerçek bir ürüne bağlanır.">Every idea ties to a product the shop actually sells.</span></li>
+</ul>
+</div></section>
+
+<section class="s" id="capabilities"><div class="n">04</div><div>
+<h2 data-tr="Neler yapabilir">What it can do</h2>
+<p data-tr="Uygulama 16 sekmeden oluşur ve 7 grupta toplanır. Her sabah Bugün'ü aç; diğerlerini bir fikre, plana ya da kontrole ihtiyacın olduğunda kullan.">The app has 16 tabs in 7 groups. Open Today each morning; use the others when you need an idea, a plan or a check.</p>
+<div class="tw"><table>
+<thead><tr><th data-tr="Soru">Question</th><th data-tr="Sekme">Tab</th><th data-tr="Çıktı">Output</th></tr></thead>
+<tbody>
+<tr><td data-tr="Bugün ne paylaşmalıyım?">What do I post today?</td><td class="k">Today</td><td data-tr="Üç görev, seri, haftalık sayılar">Three tasks, a streak, weekly numbers</td></tr>
+<tr><td data-tr="Kategorimde ne yükseliyor?">What is rising in my category?</td><td class="k">Trends</td><td data-tr="Türkiye ve dünya için konular, kontrol bağlantılarıyla">Topics for Türkiye and worldwide, with check links</td></tr>
+<tr><td data-tr="Neyi öne çıkarmalı, neyi düzeltmeliyim?">What do I push, what do I fix?</td><td class="k">My products</td><td data-tr="Çok satanlar, gizli fırsatlar, düzeltilecekler (mağaza bağlantısı ya da satış dosyası)">Best sellers, hidden gems, fixes (store link or sales file)</td></tr>
+<tr><td data-tr="Videoda ne işe yarıyor?">What works on video?</td><td class="k">Viral videos</td><td data-tr="Etkileşim filtreli sonuçlar; yapıştırdığın bağlantıdan uyarlama fikri">Results with an engagement filter; a remake idea from any link</td></tr>
+<tr><td data-tr="Haftayı ve sezonu nasıl planlarım?">How do I plan the week and season?</td><td class="k">Weekly plan · Calendar</td><td data-tr="Yedi gün; 11.11, Black Friday, Bayram dahil">Seven days, with 11.11, Black Friday and Bayram</td></tr>
+<tr><td data-tr="Ne çekip ne yazmalıyım?">What do I shoot and write?</td><td class="k">Reel concepts · Content studio · Ad copy</td><td data-tr="Konseptler, çekim listeleri, başlıklar, hazır reklam metinleri">Concepts, shot lists, captions, ready-to-paste ads</td></tr>
+<tr><td data-tr="Rakipler ne yapıyor?">What are competitors doing?</td><td class="k">Competitors · Learn from the best</td><td data-tr="Rakip ekle ya da buldur; paylaşımlarını görmek için bağlantılar">Add or discover competitors; links to what they post</td></tr>
+<tr><td data-tr="Bir kararda takıldım.">I am stuck on one decision.</td><td class="k">Ask Pulseboard</td><td data-tr="Markan hakkında sohbet">A chat about your brand</td></tr>
+</tbody></table></div>
+<p class="cap" data-tr="Ayrıca: birden çok marka, Türkçe ve İngilizce PDF rapor, günde bir kısa ders veren Akademi, verini indirme ve silme hakkı.">Also: several brands, PDF reports in Turkish or English, an Academy with one short lesson a day, and the right to download or delete your data.</p>
+<p style="margin-top:14px" data-tr="En uygun olduğu kullanıcı: Instagram ağırlıklı küçük mücevher, ev dekorasyonu ve moda mağazaları ile birkaçını birden yöneten ajanslar.">Best fit: small Instagram-first jewelry, home decor and fashion shops, and agencies that run several of them.</p>
+</div></section>
+
+<section class="s" id="system"><div class="n">05</div><div>
+<h2 data-tr="Sistem tasarımı">System design</h2>
+<p data-tr="Uygulama tek bir sayfadır. Sunucu planları ve limitleri kendisi uygular, tarayıcıya güvenmez. Çünkü her analiz yapay zekâ ve veri kaynağı maliyeti doğurur.">The app is one page. The server enforces plans and limits itself and never trusts the browser, because every analysis costs AI and data-source calls.</p>
+<figure class="fig" style="margin:22px 0 8px">
+<svg viewBox="0 0 760 300" width="100%" role="img" aria-label="Browser to server to outside services" style="display:block;font-family:var(--fm);font-size:12px">
+<g fill="none" stroke="currentColor" stroke-width="1.25">
+<rect x="4" y="112" width="140" height="76"/>
+<rect x="238" y="30" width="236" height="170" style="stroke:var(--acc);stroke-width:2"/>
+<rect x="238" y="200" width="236" height="60" style="stroke:var(--acc);stroke-width:2"/>
+<rect x="548" y="8" width="208" height="36"/><rect x="548" y="54" width="208" height="36"/><rect x="548" y="100" width="208" height="36"/>
+<rect x="548" y="146" width="208" height="48"/><rect x="548" y="204" width="208" height="36"/><rect x="548" y="250" width="208" height="36"/>
+<path d="M144 150H238M474 26H548M474 72H548M474 118H548M474 170H548M474 222H548M474 268H548" style="stroke:var(--acc)"/>
+</g>
+<g fill="currentColor">
+<text x="16" y="138" font-weight="500">Browser</text><text x="16" y="158" fill="var(--mut)">Single-page app</text><text x="16" y="175" fill="var(--mut)">EN · TR</text>
+<text x="252" y="56" font-weight="500">Node.js server</text>
+<text x="252" y="82" fill="var(--mut)">accounts and sessions</text><text x="252" y="102" fill="var(--mut)">plan limits (enforced)</text><text x="252" y="122" fill="var(--mut)">billing webhooks</text><text x="252" y="142" fill="var(--mut)">analysis and data routes</text><text x="252" y="162" fill="var(--mut)">audit log</text>
+<text x="252" y="226" font-weight="500">MySQL</text><text x="252" y="246" fill="var(--mut)">accounts, brands, usage</text>
+<text x="560" y="31">AI analysis</text><text x="560" y="77">Public site reader</text><text x="560" y="123">YouTube Data API</text>
+<text x="560" y="168">TikTok, Instagram</text><text x="560" y="185" fill="var(--mut)">public posts</text>
+<text x="560" y="227">Polar (payments)</text><text x="560" y="273">SMTP (email)</text>
+</g></svg>
+<figcaption class="cap" data-tr="Şekil 1. Tarayıcı, sunucu ve dış servisler. Mavi çerçeve, kuralların uygulandığı yerdir.">Figure 1. Browser, server and outside services. The accent frame is where the rules are enforced.</figcaption></figure>
+<h3 data-tr="Seçimler ve nedenleri">Choices and reasons</h3>
+<div class="tw"><table>
+<thead><tr><th data-tr="Katman">Layer</th><th data-tr="Seçim">Choice</th><th data-tr="Neden">Reason</th></tr></thead>
+<tbody>
+<tr><td data-tr="Arayüz">Front end</td><td class="k">HTML, vanilla JS</td><td data-tr="Framework yok; hızlı açılır, tek dosya yayınlanır.">No framework: loads fast, ships as one file.</td></tr>
+<tr><td data-tr="Sunucu">Server</td><td class="k">Node.js</td><td data-tr="Basit ve tek yerden yönetilir.">Simple, managed in one place.</td></tr>
+<tr><td data-tr="Veri">Data</td><td class="k">MySQL</td><td data-tr="Hesap, marka ve kullanım için yeterli ve olgun.">Mature, enough for accounts, brands and usage.</td></tr>
+<tr><td data-tr="Ödeme">Payments</td><td class="k">Polar</td><td data-tr="Ödemeyi Polar yürütür; kart bilgisini biz görmeyiz.">Polar runs checkout; we never see card details.</td></tr>
+<tr><td data-tr="Güvenlik">Security</td><td class="k">CSP · audit log</td><td data-tr="Sıkı içerik politikası ve işlem kaydı.">A strict content policy and an action log.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="s" id="limits"><div class="n">06</div><div>
+<h2 data-tr="Sınırlar ve riskler">Limits and risks</h2>
+<p data-tr="Ürün, neyi yapamadığını açıkça söyler. Her risk için bir önlem vardır.">The product says plainly what it cannot do. Each risk has a mitigation.</p>
+<div class="tw"><table>
+<thead><tr><th data-tr="Risk">Risk</th><th data-tr="Önlem">Mitigation</th></tr></thead>
+<tbody>
+<tr><td data-tr="Yapay zekâ yanlış bir fikir verir.">The AI suggests a wrong idea.</td><td data-tr="Fikirler tahmin olarak etiketlenir; her kart kontrol bağlantısı taşır.">Ideas are labelled as estimates and every card carries a link to check.</td></tr>
+<tr><td data-tr="TikTok ve Instagram uygulama içinde akıtılamaz.">TikTok and Instagram cannot be streamed inside the app.</td><td data-tr="Platformda aç ya da bağlantıyı yapıştır.">Open them on the platform, or paste a link.</td></tr>
+<tr><td data-tr="Video izlenmez.">Videos are not watched.</td><td data-tr="Başlık ve senin notun okunur; uyarlama fikri bundan üretilir.">The title and your note are read, and the remake idea comes from those.</td></tr>
+<tr><td data-tr="Analiz başına maliyet.">Cost per analysis.</td><td data-tr="Aylık limitler sunucuda uygulanır; video sonuçları önbelleğe alınır.">Monthly caps are enforced on the server; video results are cached.</td></tr>
+<tr><td data-tr="Mağaza bağlantısı yok.">No direct store connection yet.</td><td data-tr="Mağaza bağlantısı yapıştır ya da satış dosyası yükle. Doğrudan bağlantılar yol haritasında.">Paste a store link or upload a sales file. Direct connections are on the roadmap.</td></tr>
+<tr><td data-tr="Verin.">Your data.</td><td data-tr="Şifreli hesapta saklanır; istediğin zaman indir ya da sil.">Stored in an encrypted account; download or delete it at any time.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="s" id="pricing"><div class="n">07</div><div>
+<h2 data-tr="Fiyat">Pricing</h2>
+<p data-tr="Her yeni hesap 7 gün ücretsiz, kartsız başlar. Sonrasında ücretsiz plan kalır ya da yükseltirsin. Her analiz, Pulseboard'a sorulan soru ve video uyarlaması bir analiz sayılır.">Every new account starts with 7 free days, no card. After that you keep a free plan or upgrade. Each analysis, question and video remake counts as one analysis.</p>
+<div class="tw"><table>
+<thead><tr><th>Plan</th><th data-tr="Fiyat">Price</th><th data-tr="Marka">Brands</th><th data-tr="Analiz">Analyses</th></tr></thead>
+<tbody>
+<tr><td data-tr="Deneme">Trial</td><td data-tr="7 gün ücretsiz">Free, 7 days</td><td>1</td><td data-tr="Toplam 5">5 in total</td></tr>
+<tr><td data-tr="Ücretsiz">Free</td><td data-tr="Ücretsiz">Free</td><td>1</td><td data-tr="Ayda 2">2 a month</td></tr>
+<tr><td>Solo</td><td>$7.99</td><td>1</td><td data-tr="Ayda 10">10 a month</td></tr>
+<tr><td>Growth</td><td>$19.99</td><td>5</td><td data-tr="Ayda 40">40 a month</td></tr>
+<tr><td>Agency</td><td>$48.99</td><td>20</td><td data-tr="Ayda 150">150 a month</td></tr>
+</tbody></table></div>
+<p class="cap" data-tr="Fiyatlar aylıktır. İstediğin zaman iptal et.">Prices are per month. Cancel any time.</p>
+</div></section>
+
+<section class="s" id="roadmap"><div class="n">08</div><div>
+<h2 data-tr="Yol haritası">Roadmap</h2>
+<p data-tr="Satışı engelleyen şey önce gelir. Her öğe, bir sonrakini açan bir sonuca bağlıdır.">Whatever blocks sales goes first. Each item exists to unlock the next.</p>
+<div class="cols">
+<div><p class="l" data-tr="Şimdi">Now</p><ul>
+<li data-tr="Telefonda tam kayıt ve gerçek ödeme testi">Full signup on a phone and a real test purchase</li>
+<li data-tr="Huni ölçümü: ziyaret, kayıt, ilk analiz, 2. gün dönüş">Funnel measurement: visit, signup, first analysis, day-2 return</li>
+<li data-tr="0., 2. ve 5. günlerde karşılama e-postaları">Welcome emails on day 0, 2 and 5</li></ul></div>
+<div><p class="l" data-tr="Sonra">Next</p><ul>
+<li data-tr="Ücretsiz planda Viral videolara limit">A limit on Viral videos in the free plan</li>
+<li data-tr="Mücevher, ev dekorasyonu, moda için başlangıç paketleri">Starter packs for jewelry, home decor and fashion</li>
+<li data-tr="Nişe göre herkese açık örnek raporlar">Public sample reports by niche</li>
+<li data-tr="Yıllık plan, tavsiye ödülü">Annual plan, referral reward</li></ul></div>
+<div><p class="l" data-tr="Daha sonra">Later</p><ul>
+<li data-tr="Shopify, Trendyol, Hepsiburada, Amazon bağlantıları">Shopify, Trendyol, Hepsiburada and Amazon connections</li>
+<li data-tr="Canlı rakip akışı">Live competitor feeds</li>
+<li data-tr="Ajanslar için müşteri alanları ve ekip koltukları">Client workspaces and seats for agencies</li>
+<li data-tr="Paylaşımdan satışa sonuç takibi">Results tracking from post to sale</li></ul></div>
+</div>
+</div></section>
+
+<section class="s" id="measure"><div class="n">09</div><div>
+<h2 data-tr="Kendimizi nasıl ölçeriz">How we measure ourselves</h2>
+<p data-tr="Üç sayı, ürünün işe yarayıp yaramadığını söyler:">Three numbers tell us whether the product works:</p>
+<ul class="t">
+<li><strong data-tr="Aktivasyon:">Activation:</strong> <span data-tr="kayıt olanların ilk oturumda analiz çalıştırma oranı.">the share of signups who run an analysis in their first session.</span></li>
+<li><strong data-tr="Geri dönüş:">Return:</strong> <span data-tr="ikinci gün geri gelenlerin oranı.">the share who come back on day 2.</span></li>
+<li><strong data-tr="Dönüşüm:">Conversion:</strong> <span data-tr="denemeden ücretli plana geçenlerin oranı.">the share of trials that become paid.</span></li>
+</ul>
+<p data-tr="Bu sayıları ölçmeden hiçbir başarı iddiasında bulunmayız.">We make no claim of success we cannot measure.</p>
+</div></section>
+
+<section class="s" id="aim"><div class="n">10</div><div>
+<h2 data-tr="Hedef">Aim</h2>
+<p class="lead" data-tr="Küçük bir mağaza, “bugün ne yapayım?” sorusuna üç dakikadan kısa sürede, kanıtıyla birlikte yanıt alsın.">A small shop gets an answer to "what do I do today?" in under three minutes, with the evidence beside it.</p>
+<p data-tr="Bu bir hedeftir, söz değil. Yol haritası, kullanıcılardan öğrendiklerimizle değişir.">This is an aim, not a promise. The roadmap changes with what users teach us.</p>
+<p style="margin-top:26px"><a href="https://pulseboardly.com" data-tr="7 gün ücretsiz dene → pulseboardly.com">Try it free for 7 days → pulseboardly.com</a></p>
+<p class="cap" style="margin-top:30px" data-tr="Örnekler herkese açık verilerden gelir; müşteri sonucu değildir.">Samples come from public data, not customer results.</p>
+</div></section>
+
+</main>
+
+<script>
+(function(){
+  var els=[].slice.call(document.querySelectorAll('[data-tr]'));
+  els.forEach(function(e){e.setAttribute('data-en',e.textContent)});
+  function set(l){
+    document.documentElement.setAttribute('data-l',l);document.documentElement.lang=l;
+    els.forEach(function(e){e.textContent=e.getAttribute(l==='tr'?'data-tr':'data-en')});
+    document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
+    document.getElementById('b-tr').setAttribute('aria-pressed',l==='tr');
+    try{localStorage.setItem('pbwp',l)}catch(e){}
+  }
+  document.getElementById('b-en').onclick=function(){set('en')};
+  document.getElementById('b-tr').onclick=function(){set('tr')};
+  var s=null;try{s=localStorage.getItem('pbwp')}catch(e){}
+  if(s==='tr')set('tr');
+})();
+</script>
+</body>
+</html>
